@@ -4,6 +4,10 @@ Note: version releases in the 0.x.y range may introduce breaking changes.
 
 ## [Unreleased]
 
+### Added
+
+- Sends `X-Duplo-CI: bitbucket`, and an optional `WAF` variable (falling back to `DUPLO_WAF`) is sent as `X-Duplo-Waf` for the DuploCloud WAF ([DUPLO-45208](https://app.clickup.com/t/8655600/DUPLO-45208))
+
 ## [0.0.11] - 2026-03-18
 
 ## [0.0.10] - 2026-03-17

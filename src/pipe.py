@@ -12,7 +12,11 @@ class DuploctlPipe(Pipe):
             host=self.get_variable("HOST"),
             token=self.get_variable("TOKEN"),
             tenant=self.get_variable("TENANT"),
-            loglevel=self.get_variable("LOG_LEVEL"))
+            loglevel=self.get_variable("LOG_LEVEL"),
+            # identifies this pipe to the DuploCloud WAF (X-Duplo-CI)
+            ci="bitbucket",
+            # WAF wins; fall back to a DUPLO_WAF already in the container env
+            waf=self.get_variable("WAF") or self.env.get("DUPLO_WAF"))
         isadmin = self.get_variable("ADMIN")
         wait = self.get_variable("WAIT")
         # set global duplo vars
