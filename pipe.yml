@@ -71,6 +71,12 @@ variables:
   description: Write the output to a file.
   required: false
 
+- name: WAF
+  description: >-
+    Optional WAF secret sent as the X-Duplo-Waf header for the DuploCloud WAF.
+    Store it as a secured variable and pass it as WAF: $DUPLO_WAF.
+  required: false
+
 - name: LOG_LEVEL
   description: The log level for the duploctl client (DEBUG, INFO, WARN, ERROR).
   required: false

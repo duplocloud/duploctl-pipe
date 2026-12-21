@@ -46,7 +46,33 @@ class TestDuploctlPipeInit:
             token="test-token",
             tenant="test-tenant",
             loglevel="WARN",
+            ci="bitbucket",
+            waf=None,
         )
+
+    def _waf_passed(self, pipe_schema, env_overrides):
+        with patch("duploctl_pipe.pipe.DuploCtl") as MockClient:
+            MockClient.return_value = MagicMock()
+            DuploctlPipe(
+                pipe_metadata=load_metadata(),
+                schema=pipe_schema,
+                env={**BASE_ENV, **env_overrides},
+            )
+        return MockClient.call_args.kwargs["waf"]
+
+    def test_waf_variable_passed_to_duploctl(self, pipe_schema):
+        assert self._waf_passed(pipe_schema, {"WAF": "s"}) == "s"
+
+    def test_waf_falls_back_to_duplo_waf_env(self, pipe_schema):
+        assert self._waf_passed(pipe_schema, {"DUPLO_WAF": "e"}) == "e"
+
+    def test_waf_variable_wins_over_duplo_waf_env(self, pipe_schema):
+        overrides = {"WAF": "s", "DUPLO_WAF": "e"}
+        assert self._waf_passed(pipe_schema, overrides) == "s"
+
+    def test_waf_has_no_literal_dollar_default(self, pipe_schema):
+        """The toolkit does not expand $VAR defaults; a literal would be sent."""
+        assert "default" not in pipe_schema["WAF"]
 
     def test_kind_is_read_from_env(self, pipe_schema):
         pipe, _ = make_pipe(pipe_schema, env_overrides={"KIND": "tenant"})

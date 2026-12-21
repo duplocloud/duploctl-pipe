@@ -41,6 +41,24 @@ A bitbucket wrapper for the [duploctl](https://github.com/duplocloud/duploctl). 
 | WAIT | Tells duploctl to wait until a process has completed before continuing |
 | OUTPUT_FILE | Write the output to a file |
 | LOG_LEVEL | Log verbosity for the duploctl client (DEBUG, INFO, WARN, ERROR). Default: WARN |
+| WAF | Optional WAF secret sent as the `X-Duplo-Waf` header. Pass a secured variable, e.g. `WAF: $DUPLO_WAF` |
+
+## WAF Header
+
+The pipe always identifies itself to DuploCloud: every request carries `X-Duplo-CI: bitbucket` and `User-Agent: duploctl/<version>`. You don't set anything for that.
+
+If your DuploCloud portal sits behind a WAF that only allows your pipelines through, set up the WAF value with DuploCloud. Then store it as a secured repository or workspace variable named `DUPLO_WAF`, and pass it to the pipe:
+
+```yaml
+- pipe: docker://duplocloud/pipe:latest
+  variables:
+    TOKEN: $DUPLO_TOKEN
+    HOST: $DUPLO_HOST
+    TENANT: $DUPLO_TENANT
+    WAF: $DUPLO_WAF
+```
+
+duploctl sends it as the `X-Duplo-Waf` header and never logs it. When `WAF` is unset or empty, no header is sent.
 
 ## Prerequisites  
 

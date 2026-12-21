@@ -1,6 +1,7 @@
-from bitbucket_pipes_toolkit import Pipe, yaml, get_logger
-from duplocloud.controller import DuploCtl
 import sys
+
+from bitbucket_pipes_toolkit import Pipe, get_logger, yaml
+from duplocloud.controller import DuploCtl
 
 logger = get_logger()
 
@@ -12,14 +13,18 @@ class DuploctlPipe(Pipe):
             host=self.get_variable("HOST"),
             token=self.get_variable("TOKEN"),
             tenant=self.get_variable("TENANT"),
-            loglevel=self.get_variable("LOG_LEVEL"))
+            loglevel=self.get_variable("LOG_LEVEL"),
+            # identifies this pipe to the DuploCloud WAF (X-Duplo-CI)
+            ci="bitbucket",
+            # WAF wins; fall back to a DUPLO_WAF already in the container env
+            waf=self.get_variable("WAF") or self.env.get("DUPLO_WAF"))
         isadmin = self.get_variable("ADMIN")
         wait = self.get_variable("WAIT")
         # set global duplo vars
-        self.duplo.admin = True if isadmin == "true" else False
+        self.duplo.admin = isadmin == "true"
         self.duplo.output = self.get_variable("OUTPUT")
         self.duplo.query = self.get_variable("QUERY")
-        self.duplo.wait = True if wait == "true" else False
+        self.duplo.wait = wait == "true"
         # these are for building the command
         self.kind = self.get_variable("KIND")
         self.cmd = self.get_variable("CMD")
