@@ -1,6 +1,7 @@
-from bitbucket_pipes_toolkit import Pipe, yaml, get_logger
-from duplocloud.controller import DuploCtl
 import sys
+
+from bitbucket_pipes_toolkit import Pipe, get_logger, yaml
+from duplocloud.controller import DuploCtl
 
 logger = get_logger()
 
@@ -20,10 +21,10 @@ class DuploctlPipe(Pipe):
         isadmin = self.get_variable("ADMIN")
         wait = self.get_variable("WAIT")
         # set global duplo vars
-        self.duplo.admin = True if isadmin == "true" else False
+        self.duplo.admin = isadmin == "true"
         self.duplo.output = self.get_variable("OUTPUT")
         self.duplo.query = self.get_variable("QUERY")
-        self.duplo.wait = True if wait == "true" else False
+        self.duplo.wait = wait == "true"
         # these are for building the command
         self.kind = self.get_variable("KIND")
         self.cmd = self.get_variable("CMD")
